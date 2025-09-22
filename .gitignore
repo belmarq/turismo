@@ -1,0 +1,37 @@
+*.zip
+/venv/
+comprimido13nov2023.zip
+14nov2023.zip
+*.rar
+db.sqlite3
+
+#Python
+/__pycache__/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+#Virtual enviroment
+venv/
+env/
+*.env
+#static files
+/static/
+
+#media files
+/media/
+
+#logs
+*.log
+
+#comiled python files
+*.pyc
+
+#local development settings
+local_settings.py
+
+#Dependency ddirectories
+.idea/
+__pycache__/
+node_modules

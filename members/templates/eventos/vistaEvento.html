@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Incluye el tema oscuro de Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-GLhlTQ8iKII+.dLq6Z6B5eLrwCWp02b4u90lLG5g/vqE+po0yFhBDraeInW2Jow" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <title>Tu Vista</title>
+    <style>
+        body {
+            background-color: white;
+            color: black; /* Ajusta el color del texto según tu preferencia */
+        }
+    
+        .container {
+            background-color: #212529;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+    
+        .ubicacion, .actualizacion {
+            background-color: #212529;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    
+        .carousel-inner {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+    
+        .img-fluid {
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+    <div class="row">
+        <!-- Columna para Evento -->
+        <div class="col-md-6">
+            <h2 class="mb-4">Detalles del Evento</h2>
+            <div class="mb-3">
+                <p>Nombre del Evento: {{evento.eventoNombre}}</p>
+                
+            </div>
+
+            <div class="mb-3">
+                <p>Descripción Extendida:</p>
+                <p id="eventoDescripExt">{{evento.eventoDescripExt}}</p>
+            </div>
+
+            <div class="mb-3">
+                <p>URL de Ventas: {{evento.eventoURLVentas}}</p>
+                
+            </div>
+
+            <div class="mb-3">
+                <p>Categoría del Evento: {{evento.catID}}</p>
+  
+            </div>
+
+            <div class="mb-3">
+                <h4>Calendario y Días</h4>
+                {% for dia_calendario in calendario %}
+                    <p>Fecha del Día: {{ dia_calendario.diaID.diaFecha }}</p>
+                    <p>Horario de Inicio: {{ dia_calendario.horarioInicio }}</p>
+                    <p>Horario de Fin: {{ dia_calendario.horarioFin }}</p>
+                    <p>Estatus del Calendario: {{ dia_calendario.get_calendarioStatus_display }}</p>
+                    <!-- Agrega más campos según sea necesario -->
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Columna para Actualizaciones -->
+        <div class="col-md-6">
+            <h2 class="mb-4">Actualizaciones</h2>
+            
+            {% if actualizacion %}
+                <div class="mb-3">
+                    <p>Nombre: {{ actualizacion.eventoNombre }}</p>
+                </div>
+
+                <div class="mb-3">
+                    <p>Descripción Extendida: {{ actualizacion.eventoDescripExt }}</p>
+
+                </div>
+
+                <div class="mb-3">
+                    <p>Fecha de solicitud de actualizacion: {{ actualizacion.fechaActualizacion }}</p>
+
+                </div>
+            {% else %}
+                <p>No hay datos de actualización disponibles.</p>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6">
+            <h2 class="mb-4">Imágenes del evento</h2>
+            {% if multimedio %}
+                <div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        {% for imagen_evento in multimedio %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="/api{{ imagen_evento.mmID.mmPath.url }}" style="width: 40%;" class="mx-auto">
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev" style="left: 0;">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Anterior</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next" style="right: 0;">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Siguiente</span>
+                    </button>
+                </div>
+            {% else %}
+                <p>No hay imágenes disponibles para este evento.</p>
+            {% endif %}
+        </div>
+
+        <!-- Columna para Otras Imágenes -->
+        <div class="col-md-6">
+            <h2 class="mb-4">Otras Imágenes</h2>
+            <!-- Puedes agregar más imágenes aquí -->
+            <img src="ruta_de_otra_imagen_1" alt="Otra Imagen 1" class="img-fluid mb-3">
+            <img src="ruta_de_otra_imagen_2" alt="Otra Imagen 2" class="img-fluid">
+        </div>
+
+
+        <div class="row">
+            <!-- Columna para Ubicaciones Originales -->
+            <div class="col-md-6 ubicacion">
+                <h2>Ubicacion</h2>
+                <div>
+                    <p>Nombre: {{ ubicacion.ubicNombre }}</p>
+                    <p>Descripción: {{ ubicacion.ubicDescripExt }}</p>
+                    <p>Dirección: {{ ubicacion.ubicDir }}</p>
+                    <p>Referencia: {{ ubicacion.ubicRef }}</p>
+                    <p>Colonia: {{ ubicacion.ubicCol }}</p>
+                    <p>Ciudad: {{ ubicacion.ubicCd }}</p>
+                    <p>Estado: {{ ubicacion.ubicEstado }}</p>
+                    <p>Contacto: {{ ubicacion.ubicContacto }}</p>
+                    <p>Teléfono: {{ ubicacion.ubicTel }}</p>
+                    <p>Correo: {{ ubicacion.ubicCorreo }}</p>
+                    <p>URL: {{ ubicacion.ubicURL }}</p>
+                    <p>Horario de Atención en Oficinas: {{ ubicacion.horario }}</p>
+                    <p>Latitud: {{ ubicacion.ubicLatitud }}</p>
+                    <p>Longitud: {{ ubicacion.ubicLongitud }}</p>
+                    <p>Estado de la Ubicación: {{ ubicacion.get_ubicStatus_display }}</p>
+                    <p>Confirmación: {{ ubicacion.get_ubicConfirmacion_display }}</p>
+                    <div id="map_{{ ubicacion.ubicID }}" style="height: 150px; width: 300px;"></div>
+                    <script>
+                        var map_{{ ubicacion.ubicID }} = L.map('map_{{ ubicacion.ubicID }}').setView([{{ ubicacion.ubicLatitud|default:"0" }}, {{ ubicacion.ubicLongitud|default:"0" }}], 13);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '© OpenStreetMap contributors'
+                        }).addTo(map_{{ ubicacion.ubicID }});
+                        L.marker([{{ ubicacion.ubicLatitud|default:"0" }}, {{ ubicacion.ubicLongitud|default:"0" }}]).addTo(map_{{ ubicacion.ubicID }});
+                    </script>
+                </div>
+            </div>
+
+        
+            <!-- Columna para Actualizaciones de Ubicaciones -->
+            <div class="col-md-6 actualizacion">
+                <h2>Actualizaciones de Ubicaciones</h2>
+                <div>
+                {% if actualizacionesUbicacion %}  
+                    <p>Nombre: {{ actualizacionesUbicacion.ubicNombre }}</p>
+                    <p>Descripción: {{ actualizacionesUbicacion.ubicDescripExt }}</p>
+                    <p>Dirección: {{ actualizacionesUbicacion.ubicDir }}</p>
+                    <p>Referencia: {{ actualizacionesUbicacion.ubicRef }}</p>
+                    <p>Colonia: {{ actualizacionesUbicacion.ubicCol }}</p>
+                    <p>Ciudad: {{ actualizacionesUbicacion.ubicCd }}</p>
+                    <p>Estado: {{ actualizacionesUbicacion.ubicEstado }}</p>
+                    <p>Contacto: {{ actualizacionesUbicacion.ubicContacto }}</p>
+                    <p>Teléfono: {{ actualizacionesUbicacion.ubicTel }}</p>
+                    <p>Correo: {{ actualizacionesUbicacion.ubicCorreo }}</p>
+                    <p>URL: {{ actualizacionesUbicacion.ubicURL }}</p>
+                    <p>Horario: {{ actualizacionesUbicacion.horario }}</p>
+                    <p>Latitud: {{ actualizacionesUbicacion.ubicLatitud }}</p>
+                    <p>Longitud: {{ actualizacionesUbicacion.ubicLongitud }}</p>
+                    <p>Estado de la Ubicación: {{ actualizacionesUbicacion.get_estatus_display }}</p>
+                    <p>Fecha de Actualización: {{ actualizacionesUbicacion.fechaActualizacion }}</p>
+                    <div id="map_{{ actualizacionesUbicacion.ubicAc }}" style="height: 150px; width: 300px;"></div>
+                    <script>
+                        var map_{{ actualizacionesUbicacion.ubicAc }} = L.map('map_{{ actualizacionesUbicacion.ubicAc }}').setView([{{ actualizacionesUbicacion.ubicLatitud|default:"0" }}, {{ actualizacionesUbicacion.ubicLongitud|default:"0" }}], 13);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '© OpenStreetMap contributors'
+                        }).addTo(map_{{ actualizacionesUbicacion.ubicAc }});
+                        L.marker([{{ actualizacionesUbicacion.ubicLatitud|default:"0" }}, {{ actualizacionesUbicacion.ubicLongitud|default:"0" }}]).addTo(map_{{ actualizacionesUbicacion.ubicAc }});
+                    </script>
+                    {% else %}
+                        <p>No hay solicitud de actualizacion</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+        </div>
+
+    </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

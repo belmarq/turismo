@@ -1,0 +1,115 @@
+{% extends "barra_menu_superior.html" %}
+{% block contenido %}
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .table {
+        font-size: 16px;
+    }
+
+    .table th,
+    .table td {
+        padding: 12px;
+    }
+
+    .table thead th {
+        background-color: #212529;
+        color: white;
+    }
+
+    .table tbody tr:nth-child(even) {
+        background-color: #e2e2e2;
+    }
+
+    .table tbody tr:hover {
+        background-color: #cce5ff;
+    }
+
+    .btn-editar,
+    .btn-eliminar {
+        width: 80px;
+        color: white;
+    }
+
+    .btn-editar {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    .btn-eliminar {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .btn-editar:hover {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+
+    .btn-eliminar:hover {
+        background-color: #c82333;
+        border-color: #c82333;
+    }
+
+    .user-image {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+    }
+</style>
+
+<div class="container mt-5" style="background-color: #ffffff; padding: 20px; border-radius: 10px;">
+    <h1 class="text-center mb-4" style="background-color: #212529; color: white; padding: 10px; border-radius: 5px;">Lista de categorías de eventos</h1>
+
+    <div class="row mb-4">
+        <div class="col-sm-6">
+            <a href="{% url 'crearTipoEvento' %}" class="btn btn-primary" role="button">Agregar nueva categoría</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Estatus</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tipoEventos in entity %}
+                <tr>
+                    <td>{{ tipoEventos.cateventodescrip }}</td>
+                    <td>
+                        {% if tipoEventos.cateventostatus == 1 %}
+                        Activo
+                        {% elif tipoEventos.cateventostatus == 2 %}
+                        Inactivo
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'ModificarTipoEvento' tipoEventos.cateventoid %}" class="btn btn-info btn-sm btn-editar">Editar</a>
+                        <p></p>
+                        {% if tipoEventos.cateventostatus == 1 %}
+                        <a href="{% url 'eliminarTipoEvento' tipoEventos.cateventoid %}" class="btn btn-danger btn-sm btn-eliminar">Borrar</a>
+                        {% elif tipoEventos.cateventostatus == 2 %}
+                        <a href="{% url 'eliminarTipoEvento' tipoEventos.cateventoid %}" class="btn btn-danger btn-sm btn-eliminar">Recuperar</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center">No se encontraron categorías de eventos.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4">
+        {% include 'paginator.html' %}
+    </div>
+</div>
+{% endblock %}

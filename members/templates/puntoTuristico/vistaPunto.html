@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Incluye el tema oscuro de Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-GLhlTQ8iKII+.dLq6Z6B5eLrwCWp02b4u90lLG5g/vqE+po0yFhBDraeInW2Jow" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <title>Tu Vista</title>
+    <style>
+        body {
+            background-color: white;
+            color: black; /* Ajusta el color del texto según tu preferencia */
+        }
+    
+        .container {
+            background-color: #212529;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+    
+        .ubicacion, .actualizacion {
+            background-color: #212529;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    
+        .carousel-inner {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+    
+        .img-fluid {
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+    <div class="row">
+        <!-- Columna para Evento -->
+        <div class="col-md-6">
+            <h2>{{ puntoTuristico.puntoNombre }}</h2>
+                {% if puntoTuristico.url %}
+                <td><img src="{{"/api" | add:puntoTuristico.url.url }}" class="user-image" style="width: 50%;"> </td>
+                {% else %}
+                <p>No hay imagen disponible.</p>
+                {% endif %}
+                <p><strong>Dirección:</strong> {{ puntoTuristico.puntoDir }}</p>
+                <p><strong>Referencia de dirección:</strong> {{ puntoTuristico.puntoRef }}</p>
+                <p><strong>Colonia:</strong> {{ puntoTuristico.puntoCol }}</p>
+                <p><strong>Código Postal:</strong> {{ puntoTuristico.puntoCP }}</p>
+                <p><strong>Localidad:</strong> {{ puntoTuristico.puntoLocalidad }}</p>
+                <p><strong>Información:</strong> {{ puntoTuristico.puntoInfromacion }}</p>
+                <p><strong>Horario:</strong> {{ puntoTuristico.puntoHorario }}</p>
+                <p><strong>Categoría:</strong> {{ puntoTuristico.puntoCatID }}</p>
+                <p><strong>Observaciones:</strong> {{ puntoTuristico.puntoObserv }}</p>
+                <p><strong>Estatus:</strong> {% if puntoTuristico.puntoStatus == 1 %}Activo{% else %}Inactivo{% endif %}</p>
+                <p><strong>Latitud:</strong> {{ puntoTuristico.latitude }}</p>
+                <p><strong>Longitud:</strong> {{ puntoTuristico.longitude }}</p>
+
+        </div>
+
+        <!-- Columna para Actualizaciones -->
+        <div class="col-md-6">
+            <h2 class="mb-4">Mapa</h2>
+            <div id="map_{{ puntoTuristico.id }}" style="height: 400px; width: 100%;"></div>
+            <script>
+                var map_{{ puntoTuristico.id }} = L.map('map_{{ puntoTuristico.id }}').setView([{{ puntoTuristico.latitude }}, {{ puntoTuristico.longitude }}], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map_{{ puntoTuristico.id }});
+                L.marker([{{ puntoTuristico.latitude }}, {{ puntoTuristico.longitude }}]).addTo(map_{{ puntoTuristico.id }});
+            </script>
+        </div>
+
+        {% if multimedios %}
+        <div id="multimedioCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                {% for mm_item in multimedios %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        {% if mm_item.esImagen == 1 %}
+                            <img src="/api{{ mm_item.mmPath.url }}" style="width: 40%;" class="mx-auto">
+                        {% elif mm_item.esImagen == 2 %}
+                            <video width="40%" controls>
+                                <source src="/api{{ mm_item.mmPath.url }}" type="video/mp4">
+                                Tu navegador no soporta el tag de video.
+                            </video>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <!-- Controles del carrusel -->
+            <button class="carousel-control-prev" type="button" data-bs-target="#multimedioCarousel" data-bs-slide="prev" style="left: 0;">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Anterior</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#multimedioCarousel" data-bs-slide="next" style="right: 0;">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Siguiente</span>
+            </button>
+        </div>
+        </div>
+        <!-- ... Resto del código ... -->
+    </div>
+{% else %}
+    <p>No hay multimedios disponibles.</p>
+{% endif %}
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

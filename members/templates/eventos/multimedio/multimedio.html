@@ -1,0 +1,164 @@
+{% extends "barra_menu_superior.html" %}
+
+{% block contenido %}
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .table {
+        font-size: 16px;
+    }
+
+    .table th,
+    .table td {
+        padding: 12px;
+    }
+
+    .table thead th {
+        background-color: #212529;
+        color: white;
+    }
+
+    .table tbody tr:nth-child(even) {
+        background-color: #f2f2f2;
+    }
+
+    .table tbody tr:hover {
+        background-color: #cce5ff;
+    }
+
+    .search-form {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .search-form input[type="search"] {
+        max-width: 200px;
+        margin-right: 10px;
+    }
+
+    .btn-editar,
+    .btn-eliminar {
+        width: 80px;
+        color: white;
+    }
+
+    .btn-editar {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    .btn-eliminar {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .btn-editar:hover {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+
+    .btn-eliminar:hover {
+        background-color: #c82333;
+        border-color: #c82333;
+    }
+
+    .user-image {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+    }
+
+    .multimedia-content {
+        max-width: 100px; /* Establece el ancho máximo para las imágenes y videos */
+        height: auto; /* Permite que la altura se ajuste automáticamente manteniendo la proporción */
+    }
+
+    .video-container {
+        max-width: 100px; /* Asegura que los videos no se desborden del contenedor */
+        height: auto;
+    }
+
+</style>
+
+<div class="container mt-5" style="background-color: #ffffff; padding: 20px; border-radius: 10px;">
+    <h1 class="text-center mb-4" style="background-color: #212529; color: white; padding: 10px; border-radius: 5px;">Multimedio</h1>
+    </div>
+  <div class="row mb-4">
+        <div class="col-sm-6">
+        <a href="{% url 'crearMultimedio' %}" class="btn btn-primary" >Agregar nuevo multimedio</a>
+    </div>
+    <div class="col-sm-6">
+       <form class="search-form" method="GET">
+          <input class="form-control me-2" type="search" name="Buscar" placeholder="Buscar" aria-label="Search" value="{{ request.GET.Buscar }}">
+          <button class="btn btn-primary" type="submit">Buscar</button>
+        </form>
+    </div>
+  </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="thead-dark">
+              <tr>
+                <th scope="col">Ubicacion</th>
+                <th scope="col">Descripcion</th>
+                <th scope="col">Estatus</th>
+                <th scope="col">Contenido</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                {% for multimedio in entity %}
+                <td>
+                {% if multimedio.ubicacionesID is empty %}
+                    No tiene ubicacion asignada
+                {% else %}
+                    {{ multimedio.ubicacionesID }}
+                {% endif %}
+
+                </td>
+                <td>{{ multimedio.mmDescrip }}</td>
+                <td>
+                {% if multimedio.mmStatus == 1 %}
+                    Activo
+                {% elif multimedio.mmStatus == 2 %}
+                    Inactivo
+                {% endif %}
+                </td>
+                <td>
+                  {% if multimedio.esImagen == 1 %}
+                    <img src="{{"/api"| add:multimedio.mmPath.url }}" class="user-image">
+
+                  {% elif multimedio.esImagen == 2 %}
+                    <video width="200" height="200" controls>
+                    <source src="{{ "/api"| add:multimedio.mmPath.url }}" type="video/mp4">
+                    Tu navegador no soporta la etiqueta video.
+                    </video>
+                  {% else %}
+                     Error
+                  {% endif %}
+                </td>
+
+                  <td>
+                  <a name="" id="" style="width: 80px;" class="btn btn-info btn-sm mr-2 btn-editar"  href="{% url 'modificarMultimedio' multimedio.mmID %}" role="button">Editar</a>
+                  <p></p>
+                  {% if multimedio.mmStatus == 1 %}
+                    <a name="" id="" style="width: 80px;" class="btn btn-danger btn-sm btn-eliminar" href="{% url 'eliminarMultimedio' multimedio.mmID %}"  role="button">Borrar</a>
+                  {% elif multimedio.mmStatus == 2 %}
+                    <a name="" id="" style="width: 80px;" class="btn btn-danger btn-sm btn-eliminar" href="{% url 'eliminarMultimedio' multimedio.mmID %}"  role="button">Recuperar</a>
+
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+          <div class="mt-4">
+              {% include 'paginator.html' %}
+          </div>
+      </div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "barra_menu_superior.html" %}
+{% block contenido %}
+    <div class="container p-5 my-5 bg-dark text-white">
+    <div class="col-sm-12 bg-dark d-flex justify-content-center">
+      <h1>Favoritos</h1>
+    </div>
+    <p></p>
+    <div class="container">
+  <div class="row">
+    <div class="col-sm-4">
+        <a href="{% url 'crearPunto' %}" class="btn btn-primary" role="button" >Crear Favorito</a>
+    </div>
+    <div class="col-sm-4">
+
+    </div>
+    <div class="col-sm-4">
+
+       <form class="d-flex" method="GET">
+          <input class="form-control me-2" type="search" name="Buscar" placeholder="Buscar" aria-label="Search" value="{{ request.GET.Buscar }}">
+          <button class="btn btn-primary" type="submit">Buscar</button>
+        </form>
+    </div>
+  </div>
+</div>
+
+        <table class="table table-dark table-hover">
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Punto</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                  {% for puntoFavorito in entity %}
+                <td>{{ puntoFavorito.usuarioID }}</td>
+                <td>{{ puntoFavorito.puntoID }}</td>
+
+
+              </tr>
+
+            {% endfor %}
+
+            </tbody>
+          </table>
+
+          <div>
+              {% include 'paginator.html' %}
+          </div>
+      </div>
+
+{% endblock %}

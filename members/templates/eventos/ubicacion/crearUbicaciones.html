@@ -1,0 +1,106 @@
+{% load static %}
+{% load crispy_forms_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turismo en Obregón</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0-alpha1/css/bootstrap.min.css" integrity="sha384-r4NyP46KrjDleawBgD5tp8Y7UzmLA05oM1iAEQ17CSuDqnUK2+k9luXQOfXJCJ4I" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0-alpha1/js/bootstrap.min.js" integrity="sha384-oesi62hOLfzrys4LxRF63OJCXdXDipiYWBnvTl9Y9/TRlw5xlKIEHpNyvvDShgf/" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <a class="navbar-brand" href="{% url 'bienvenidoTurismo' %}">Inicio</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav mr-auto">
+        <li class="nav-item active">
+          <a class="nav-link" href="{% url 'usuarios' %}">Usuarios <span class="sr-only">(current)</span></a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'puntosTuristicos' %}">Puntos Turisticos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'eventos' %}">Eventos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'categoriaPunto' %}">Tipo de puntos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'categoriaEvento' %}">Tipo de eventos</a>
+        </li>
+    </div>
+  </nav>
+    {% block content %}
+    <div class="container p-5 my-5 bg-dark text-white">
+        <div class="row">
+            <div class="col-12 col-md-6 offset-md-3">
+                <h2>Datos</h2>
+        <form method="post" enctype="multipart/form-data" id="formulario">
+            <div class="col-sm-12">
+            {% csrf_token %}
+            {{ formulario|crispy }}
+            <br>
+            <div id="map" style="height: 450px; width: 600px;"></div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var initialLat = {{ ubicaciones.ubicLatitud|default:"27.491704211877703" }};
+        var initialLng = {{ ubicaciones.ubicLongitud|default:"-109.92804050445558" }};
+        
+        var map = L.map('map').setView([initialLat, initialLng], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        var marker = L.marker([initialLat, initialLng], { draggable: true }).addTo(map);
+
+        marker.on('dragend', function (event) {
+            var position = marker.getLatLng();
+            document.getElementById('id_ubicLatitud').value = position.lat;
+            document.getElementById('id_ubicLongitud').value = position.lng;
+        });
+
+        map.on('click', function (e) {
+            var clickedLatLng = e.latlng;
+            marker.setLatLng(clickedLatLng);
+            document.getElementById('id_ubicLatitud').value = clickedLatLng.lat;
+            document.getElementById('id_ubicLongitud').value = clickedLatLng.lng;
+        });
+
+        // Suscribe a los cambios en los campos ubicLatitud y ubicLongitud
+        document.getElementById('id_ubicLatitud').addEventListener('input', function () {
+            var newLat = parseFloat(this.value);
+            var newLng = parseFloat(document.getElementById('id_ubicLongitud').value);
+            map.setView([newLat, newLng], 13);  // Ajusta el zoom según tus necesidades
+            marker.setLatLng([newLat, newLng]);
+        });
+
+        document.getElementById('id_ubicLongitud').addEventListener('input', function () {
+            var newLng = parseFloat(this.value);
+            var newLat = parseFloat(document.getElementById('id_ubicLatitud').value);
+            map.setView([newLat, newLng], 13);  // Ajusta el zoom según tus necesidades
+            marker.setLatLng([newLat, newLng]);
+        });
+    });
+</script>
+
+                </div>
+        <input name="" id="" class="btn btn-primary" type="submit" value="Registrar ubicacion">
+        </form>
+            </div>
+        </div>
+
+
+    </div>
+{% endblock %}
+
+<h1></h1>
+</body>
+</html>

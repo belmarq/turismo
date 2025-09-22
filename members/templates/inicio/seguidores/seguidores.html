@@ -1,0 +1,101 @@
+{% extends "barra_menu_superior.html" %}
+
+{% block contenido %}
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .table {
+        font-size: 16px;
+    }
+
+    .table th,
+    .table td {
+        padding: 12px;
+    }
+
+    .table thead th {
+        background-color: #212529;
+        color: white;
+    }
+
+    .table tbody tr:nth-child(even) {
+        background-color: #f2f2f2;
+    }
+
+    .table tbody tr:hover {
+        background-color: #cce5ff;
+    }
+
+    .search-form {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .search-form input[type="search"] {
+        max-width: 200px;
+        margin-right: 10px;
+    }
+
+    .btn-eliminar {
+        background-color: #dc3545;
+        border-color: white;
+        color: white;
+    }
+
+    .btn-eliminar:hover {
+        background-color: #c82333;
+        border-color: white;
+    }
+</style>
+
+<div class="container p-5 my-5" style="background-color: #ffffff; border-radius: 10px;">
+    <h1 class="text-center mb-4" style="background-color: #212529; color: white; padding: 10px; border-radius: 5px;">Lista de Seguidores</h1>
+
+    <div class="row mb-4">
+        <div class="col-sm-6">
+            <a href="{% url 'crearSeguidores' %}" class="btn btn-primary">Agregar nuevo seguidor</a>
+        </div>
+        <div class="col-sm-6">
+            <form class="search-form" method="GET">
+                <input class="form-control" type="search" name="Buscar" placeholder="Buscar" aria-label="Search" value="{{ request.GET.Buscar }}">
+                <button class="btn btn-primary" type="submit">Buscar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Nombre del usuario</th>
+                    <th scope="col">Nombre del seguidor</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for seguidores in entity %}
+                <tr>
+                    <td>{{ seguidores.usuarioDosID }}</td>
+                    <td>{{ seguidores.usuarioID }}</td>
+                    <td>
+                        <!-- Puedes añadir acciones aquí si lo necesitas -->
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center">No se encontraron seguidores.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4">
+        {% include 'paginator.html' %}
+    </div>
+</div>
+{% endblock %}

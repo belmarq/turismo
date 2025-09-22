@@ -1,0 +1,152 @@
+{% extends "barra_menu_superior.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block contenido %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .table {
+        font-size: 16px;
+    }
+
+    .table th,
+    .table td {
+        padding: 12px;
+    }
+
+    .table thead th {
+        background-color: #212529;
+        color: white;
+    }
+
+    .table tbody tr:nth-child(even) {
+        background-color: #dcdcdc;
+    }
+
+    .table tbody tr:hover {
+        background-color: #b0e0e6;
+    }
+
+    .search-form {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .search-form input[type="search"] {
+        max-width: 200px;
+        margin-right: 10px;
+    }
+
+    .btn-editar,
+    .btn-eliminar {
+        width: 80px;
+        color: white;
+    }
+
+    .btn-editar {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    .btn-eliminar {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .btn-editar:hover {
+        background-color: #0056b3;
+        border-color: #0056b3;
+    }
+
+    .btn-eliminar:hover {
+        background-color: #c82333;
+        border-color: #c82333;
+    }
+
+    .user-image {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+    }
+</style>
+
+<div class="container mt-5" style="background-color: #ffffff; padding: 20px; border-radius: 10px;">
+    <h1 class="text-center mb-4" style="background-color: #212529; color: white; padding: 10px; border-radius: 5px;">Lista de Ubicaciones</h1>
+
+    <div class="row mb-4">
+        <div class="col-sm-4">
+            <a href="{% url 'crearUbicacion' %}" class="btn btn-primary">Agregar nueva ubicación</a>
+        </div>
+        <div class="col-sm-4"></div>
+        <div class="col-sm-4">
+            <form class="search-form d-flex" method="GET">
+                <input class="form-control me-2" type="search" name="Buscar" placeholder="Buscar" aria-label="Search" value="{{ request.GET.Buscar }}">
+                <button class="btn btn-primary" type="submit">Buscar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive table-container">
+        <table class="table table-hover">
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Dirección</th>
+                    <th scope="col">Ciudad</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Mapa</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ubicaciones in entity %}
+                <tr>
+                    <td>{{ ubicaciones.ubicNombre }}</td>
+                    <td>{{ ubicaciones.ubicDir }}</td>
+                    <td>{{ ubicaciones.ubicCd }}</td>
+                    {% if ubicaciones.ubicStatus == 1 %}
+                    <td>Activo</td>
+                    {% else %}
+                    <td>Inactivo</td>
+                    {% endif %}
+                    <td>
+                        <div id="map_{{ ubicaciones.ubicID }}" style="height: 150px; width: 300px;"></div>
+                        <script>
+                            var map_{{ ubicaciones.ubicID }} = L.map('map_{{ ubicaciones.ubicID }}').setView([{{ ubicaciones.ubicLatitud|default:"0" }}, {{ ubicaciones.ubicLongitud|default:"0" }}], 13);
+                            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                                attribution: '© OpenStreetMap contributors'
+                            }).addTo(map_{{ ubicaciones.ubicID }});
+                            L.marker([{{ ubicaciones.ubicLatitud|default:"0" }}, {{ ubicaciones.ubicLongitud|default:"0" }}]).addTo(map_{{ ubicaciones.ubicID }});
+                        </script>
+                    </td>
+                    <td>
+                        <a name="" id="" style="width: 80px;" class="btn btn-info btn-sm mr-2 btn-editar" href="{% url 'modificarUbicacion' ubicaciones.ubicID %}" role="button">Editar</a>
+                        <p></p>
+                        {% if ubicaciones.ubicStatus == 1 %}
+                        <a name="" id="" style="width: 80px;" class="btn btn-danger btn-sm" href="{% url 'eliminarUbicacion' ubicaciones.ubicID %}" role="button">Borrar</a>
+                        {% else %}
+                        <a name="" id="" style="width: 80px;" class="btn btn-danger btn-sm" href="{% url 'eliminarUbicacion' ubicaciones.ubicID %}" role="button">Recuperar</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No se encontraron ubicaciones.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div>
+        {% include 'paginator.html' %}
+    </div>
+</div>
+{% endblock %}
